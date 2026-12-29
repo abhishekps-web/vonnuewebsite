@@ -1,0 +1,4 @@
+node_modules/
+# raw generated clips and stills the pages do not load
+startup/media/source/
+enterprise/media/source/
