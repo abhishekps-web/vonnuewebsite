@@ -1097,7 +1097,8 @@
     // a limiter before the speakers, so a near thunderclap is loud but never clips
     const limit = actx.createDynamicsCompressor(); limit.threshold.value = -9; limit.knee.value = 6; limit.ratio.value = 10; limit.attack.value = .003; limit.release.value = .3;
     const duck = actx.createGain(); duck.gain.value = document.documentElement.classList.contains('guide-open') ? 0 : 1; window.__duck = on => duck.gain.setTargetAtTime(on ? 0 : 1, actx.currentTime, .12);   // the assistant silences the forest while it is open
-    src.connect(lp).connect(wind).connect(master); master.connect(limit).connect(duck).connect(actx.destination);
+    src.connect(lp).connect(wind).connect(master); const hush = actx.createGain(); hush.gain.value = document.body.classList.contains('is-fold2') ? 0 : 1; window.__hush = on => hush.gain.setTargetAtTime(on ? 0 : 1, actx.currentTime, on ? .5 : .3);   // the journey choice is quiet
+    master.connect(limit).connect(duck).connect(hush).connect(actx.destination);
     src.start(); lfo.start();
     // the weather's own layers, all through the same master so the sound switch still rules them
     const white = actx.createBuffer(1, actx.sampleRate * 3, actx.sampleRate), wd = white.getChannelData(0);
@@ -1387,6 +1388,7 @@
     if ((fold > .93) !== onSecond) {
       onSecond = fold > .93;
       body.classList.toggle('is-fold2', onSecond);
+      if (window.__hush) window.__hush(onSecond);
       second.inert = !onSecond;
       if (onSecond && focusOnArrival) { const b = second.querySelector('.btn'); if (b) b.focus({ preventScroll: true }); }
       focusOnArrival = false;
